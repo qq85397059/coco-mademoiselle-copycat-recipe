@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mademoiselle-Inspired DIY Perfume Recipe Calculator</title>
+<style>body{font-family:Georgia,serif;max-width:760px;margin:2rem auto;padding:0 1rem;color:#222;background:#fdf8f4}h1{font-size:1.6rem}table{width:100%;border-collapse:collapse}td,th{padding:.4rem;border-bottom:1px solid #e5d8cc;text-align:left}.layer{font-variant:small-caps;color:#8a5a2b;font-weight:bold}input{width:6rem;padding:.3rem}.note{font-size:.9rem;color:#555}</style>
+</head><body>
+<h1>Mademoiselle-Inspired DIY Perfume</h1>
+<p class="note">An original, inspired-by home-blending recipe (citrus &rarr; rose/jasmine &rarr; patchouli/musk).
+Not the manufacturer's formula, not affiliated with Chanel, never sell or label it as the original.</p>
+<label>Bottle (ml) <input id="ml" type="number" value="50" min="5" max="500"></label>
+<label>Concentration % <input id="conc" type="number" value="18" min="1" max="40"></label>
+<p id="summary"></p>
+<table><thead><tr><th>Ingredient</th><th>% of concentrate</th><th>ml</th><th>~drops</th></tr></thead><tbody id="rows"></tbody></table>
+<h2>Method</h2><ol id="method"></ol>
+<h2>Safety</h2><ul id="safety"></ul>
+<script>
+let recipe;
+async function init(){recipe=await (await fetch('recipe.json')).json();render();
+document.getElementById('method').innerHTML=recipe.method.map(s=>`<li>${s}</li>`).join('');
+document.getElementById('safety').innerHTML=recipe.safety.map(s=>`<li>${s}</li>`).join('');}
+function render(){const ml=+document.getElementById('ml').value,conc=+document.getElementById('conc').value;
+const concentrate=ml*conc/100;let layer='',html='';
+for(const n of recipe.notes){if(n.layer!==layer){layer=n.layer;html+=`<tr><td class="layer" colspan="4">${layer} notes</td></tr>`;}
+const v=concentrate*n.percent_of_concentrate/100;
+html+=`<tr><td>${n.ingredient}</td><td>${n.percent_of_concentrate}%</td><td>${v.toFixed(2)}</td><td>${Math.round(v*20)}</td></tr>`;}
+document.getElementById('rows').innerHTML=html;
+document.getElementById('summary').textContent=`${concentrate.toFixed(2)} ml concentrate + ${(ml-concentrate).toFixed(2)} ml carrier (${recipe.carrier})`;}
+document.addEventListener('input',render);init();
+</script></body></html>
